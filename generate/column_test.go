@@ -97,7 +97,6 @@ func TestNormaliseEnumTypesRenamesOnlyTheCatalogsEnums(t *testing.T) {
 		t.Errorf("renamed a column that holds no enum of the default schema")
 	}
 
-	// A catalog without enums is left alone.
 	normaliseEnumTypes(&plugin.GenerateRequest{Catalog: &plugin.Catalog{}})
 }
 

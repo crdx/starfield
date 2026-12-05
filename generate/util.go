@@ -26,15 +26,12 @@ func formatTags(tags map[string]string) string {
 	return strings.Join(parts, " ")
 }
 
-// lowerFirstWord returns an identifier with its first word in lower case, for a variable. A run of
-// capitals is one word, so IPAddress becomes ipAddress and URL becomes url.
 func lowerFirstWord(s string) string {
 	runes := []rune(s)
 	upper := 0
 	for upper < len(runes) && unicode.IsUpper(runes[upper]) {
 		upper++
 	}
-	// The last capital of a run that a lower-case letter follows starts the next word.
 	if upper > 1 && upper < len(runes) && unicode.IsLower(runes[upper]) {
 		upper--
 	}
@@ -86,7 +83,6 @@ func isReserved(s string) bool {
 	return slices.Contains(keywords, s)
 }
 
-// fillSlice fills a slice with n instances of s.
 func fillSlice(n int, s string) []string {
 	slice := make([]string, n)
 	for i := range slice {
@@ -130,16 +126,12 @@ func toPlural(s string, exclusions []string) string {
 	return inflection.Plural(s)
 }
 
-// nameWords splits a database name into its words. Each character that is not a letter or a digit
-// separates two words.
 func nameWords(name string) []string {
 	return strings.FieldsFunc(name, func(r rune) bool {
 		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
 	})
 }
 
-// renamedWord returns the rename of a word, and whether it has one. id is ID unless the options
-// rename it.
 func renamedWord(word string, options *Options) (string, bool) {
 	if rename := options.Rename[word]; rename != "" {
 		return rename, true
@@ -150,9 +142,6 @@ func renamedWord(word string, options *Options) (string, bool) {
 	return "", false
 }
 
-// identifierWord returns a word of a database name as it appears in an identifier. A word with a
-// rename takes it. A plural of such a word takes the rename and an s, so ids becomes IDs. Any other
-// word starts with a capital.
 func identifierWord(word string, options *Options) string {
 	if rename, found := renamedWord(word, options); found {
 		return rename
@@ -165,7 +154,6 @@ func identifierWord(word string, options *Options) string {
 	return cases.Title(language.English).String(word)
 }
 
-// leadingDigit puts an underscore before an identifier that starts with a digit.
 func leadingDigit(s string) string {
 	if r, _ := utf8.DecodeRuneInString(s); unicode.IsDigit(r) {
 		return "_" + s
@@ -173,8 +161,6 @@ func leadingDigit(s string) string {
 	return s
 }
 
-// getIdentifierName returns the exported identifier of a database name. A rename of the whole name
-// comes first, and otherwise each word gets its own rename.
 func getIdentifierName(name string, options *Options) string {
 	if rename := options.Rename[name]; rename != "" {
 		return rename
@@ -186,9 +172,6 @@ func getIdentifierName(name string, options *Options) string {
 	return leadingDigit(out.String())
 }
 
-// getVariableName returns the variable name of a database name. The first word is in lower case,
-// and the other words are as in getIdentifierName, so ip_address becomes ipAddress. A name of one
-// word is that word in lower case, whatever its rename.
 func getVariableName(name string, options *Options) string {
 	words := nameWords(name)
 	if rename := options.Rename[name]; rename != "" && len(words) > 1 {

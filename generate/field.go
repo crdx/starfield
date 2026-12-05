@@ -10,7 +10,6 @@ import (
 type Field struct {
 	Name string
 
-	// VariableName names the field where it is a variable, such as a function's parameter.
 	VariableName string
 
 	Type     string
@@ -18,8 +17,6 @@ type Field struct {
 	Tags     map[string]string
 	Column   *plugin.Column
 
-	// EmbedFields are the model's fields when this field is a whole model from sqlc.embed(), which
-	// are scanned one by one in its place.
 	EmbedFields []Field
 }
 

@@ -1,0 +1,19 @@
+exclude = ["generate/testdata"]
+
+comment-dividers = true
+comment-inlines.include = ["Justfile", "release.just"]
+comment-lines.include = ["Justfile", "release.just"]
+comment-wrap = true
+docopt-align = true
+double-newlines = true
+final-newline = true
+gitattributes = true
+goscript-import-names = true
+goscript-tests = true
+line-width = true
+markdown = true
+no-comments = true
+skill-bold.exclude = ["README.md"]
+smart-quotes = true
+todo-order = true
+toml-indent = true

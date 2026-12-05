@@ -228,8 +228,6 @@ func makeQueries(req *plugin.GenerateRequest, options *Options, structs []Struct
 			var foundStruct *Struct
 			var emitAsStruct bool
 
-			// Find a struct that we can use as the return value for this query. A row holding an
-			// embedded model never matches one, since no model has a model as a field.
 			hasEmbed := slices.ContainsFunc(sourceQuery.Columns, func(column *plugin.Column) bool {
 				return column.EmbedTable != nil
 			})
@@ -256,7 +254,6 @@ func makeQueries(req *plugin.GenerateRequest, options *Options, structs []Struct
 				}
 			}
 
-			// We didn't find an existing one to use, so create a new one.
 			if foundStruct == nil {
 				var columns []Column
 				for i, column := range sourceQuery.Columns {
@@ -299,9 +296,6 @@ func makeQueries(req *plugin.GenerateRequest, options *Options, structs []Struct
 	return queries, nil
 }
 
-// supportedCommands are the query commands starfield generates a function for. The rest (sqlc's
-// :copyfrom and :batch commands) are refused rather than skipped, since a skipped query would
-// leave nothing behind but an unused params struct.
 var supportedCommands = map[string]bool{
 	metadata.CmdOne:        true,
 	metadata.CmdMany:       true,
@@ -311,9 +305,6 @@ var supportedCommands = map[string]bool{
 	metadata.CmdExecResult: true,
 }
 
-// returnName is the variable a single-column query scans into. A :one query declares it in the
-// function's own scope, beside the parameters, so one sharing a parameter's name would not
-// compile: it is suffixed until it is free, as sqlc-gen-go does (sqlc-dev/sqlc#4354).
 func returnName(query Query, name string) string {
 	if query.Command != metadata.CmdOne {
 		return name
@@ -333,19 +324,15 @@ func shouldEmitAsStruct(params []*plugin.Parameter, maxParams int) bool {
 		return false
 	}
 
-	// maxParams is a hard limit to the maximum number of function arguments.
 	if len(params) > maxParams {
 		return true
 	}
 
-	// Otherwise, as long as it's not a mix of updates and conditionals, go for it.
 	updateCount, conditionalCount := classifyParams(params)
 	return updateCount > 0 && conditionalCount > 0
 }
 
 func classifyParams(params []*plugin.Parameter) (updateCount int, conditionalCount int) {
-	// This is probably an sqlc implementation detail, but for lack of a better way, this will have to
-	// do.
 	for _, param := range params {
 		if param.Column.Table == nil {
 			conditionalCount++

@@ -14,9 +14,6 @@ type Column struct {
 	embed *Struct
 }
 
-// findEmbed returns the model an sqlc.embed() column stands for. sqlc names only the table, so
-// the model has to be found among the generated structs; a table with no model (a view, say, or
-// one from another catalog) is an error rather than a field of type any that cannot be scanned.
 func findEmbed(table *plugin.Identifier, structs []Struct, defaultSchema string) (*Struct, error) {
 	schema := defaultSchema
 	if table.Schema != "" {
@@ -43,9 +40,6 @@ func getType(column *plugin.Column) string {
 		} else {
 			return "sql.Null[string]"
 		}
-	// Only tinyint(1), which is also what boolean and bool are stored as, holds a flag, as
-	// sqlc-gen-go reads it. Any other tinyint holds a number, and scanning a number above 1 into a
-	// bool fails.
 	case "tinyint":
 		if column.Length != 1 {
 			return integerType(notNull, unsigned)
@@ -87,8 +81,6 @@ func getType(column *plugin.Column) string {
 		} else {
 			return "sql.Null[bool]"
 		}
-	// A MySQL enum column's type is named after its table and column, and normaliseEnumTypes has
-	// already renamed it to enum.
 	case "enum":
 		if notNull {
 			return "string"
@@ -106,7 +98,6 @@ func getType(column *plugin.Column) string {
 	return "any"
 }
 
-// integerType is every integer's type, whatever its width: int64, or uint64 when unsigned.
 func integerType(notNull bool, unsigned bool) string {
 	switch {
 	case notNull && unsigned:
@@ -120,9 +111,6 @@ func integerType(notNull bool, unsigned bool) string {
 	}
 }
 
-// normaliseEnumTypes renames the type of every column holding one of the catalog's enums to enum.
-// sqlc names a MySQL enum column's type after its table and column (resources_category) and lists
-// it among the schema's enums, rather than calling it an enum.
 func normaliseEnumTypes(req *plugin.GenerateRequest) {
 	enums := map[string]bool{}
 	for _, schema := range req.GetCatalog().GetSchemas() {
@@ -177,9 +165,6 @@ func columnsToStruct(options *Options, name string, columns []Column, useID bool
 	seen := map[string][]int{}
 	suffixes := map[int]int{}
 	for i, column := range columns {
-		// An embedded table becomes one field named after its model, as sqlc-gen-go names it. The
-		// model's name is already an identifier, and reading it as a column name would lower-case
-		// every word after the first (CheckHost would become Checkhost).
 		var fieldName, variableName string
 		if column.embed != nil {
 			fieldName = column.embed.Name

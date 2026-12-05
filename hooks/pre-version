@@ -23,7 +23,9 @@ BANNER_FILES=(
     generate/testdata/goldens/*/db/db.gen.go
 )
 
-sed -i "s/const Version = \"v${SEMVER}\"/const Version = \"v${NEW_VERSION}\"/g" cmd/starfieldctl/main.go
+sed -i \
+    "s/const Version = \"v${SEMVER}\"/const Version = \"v${NEW_VERSION}\"/g" \
+    cmd/starfieldctl/main.go
 
 for FILE in "${BANNER_FILES[@]}"; do
     sed -i "s/starfield\tv${SEMVER}/starfield\tv${NEW_VERSION}/g" "$FILE"
