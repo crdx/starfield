@@ -64,17 +64,17 @@ func (self QueryValue) Pairs() []Argument {
 	}
 	if !self.EmitStruct() && self.IsStruct() {
 		var out []Argument
-		for _, f := range self.Struct.Fields {
+		for _, field := range self.Struct.Fields {
 			out = append(out, Argument{
-				Name: escapeVariable(toLowerCase(f.Name)),
-				Type: f.Type,
+				Name: escapeVariable(field.VariableName),
+				Type: field.Type,
 			})
 		}
 		return out
 	}
 	return []Argument{
 		{
-			Name: escapeVariable(toLowerCase(self.Name)),
+			Name: escapeVariable(lowerFirstWord(self.Name)),
 			Type: self.DefineType(),
 		},
 	}
@@ -171,7 +171,7 @@ func (self QueryValue) VariableForField(field Field) string {
 		return self.Name
 	}
 	if !self.EmitStruct() {
-		return escapeVariable(toLowerCase(field.Name))
+		return escapeVariable(field.VariableName)
 	}
 	return self.Name + "." + field.Name
 }

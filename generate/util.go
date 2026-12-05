@@ -26,34 +26,22 @@ func formatTags(tags map[string]string) string {
 	return strings.Join(parts, " ")
 }
 
-func toCamelCase(s string) string {
-	var out strings.Builder
-	for i, part := range strings.Split(s, "_") {
-		if i == 0 {
-			out.WriteString(part)
-			continue
-		}
-		if part == "id" {
-			out.WriteString("ID")
-		} else {
-			out.WriteString(cases.Title(language.English).String(part))
-		}
+// lowerFirstWord returns an identifier with its first word in lower case, for a variable. A run of
+// capitals is one word, so IPAddress becomes ipAddress and URL becomes url.
+func lowerFirstWord(s string) string {
+	runes := []rune(s)
+	upper := 0
+	for upper < len(runes) && unicode.IsUpper(runes[upper]) {
+		upper++
 	}
-	return out.String()
-}
-
-func toLowerCase(s string) string {
-	if s == "" {
-		return ""
+	// The last capital of a run that a lower-case letter follows starts the next word.
+	if upper > 1 && upper < len(runes) && unicode.IsLower(runes[upper]) {
+		upper--
 	}
-	if s == "ID" {
-		return "id"
+	for i := range upper {
+		runes[i] = unicode.ToLower(runes[i])
 	}
-	if s == "UUID" {
-		return "uuid"
-	}
-
-	return strings.ToLower(s[:1]) + s[1:]
+	return string(runes)
 }
 
 func trimSliceAndPointerPrefix(v string) string {
@@ -142,35 +130,79 @@ func toPlural(s string, exclusions []string) string {
 	return inflection.Plural(s)
 }
 
+// nameWords splits a database name into its words. Each character that is not a letter or a digit
+// separates two words.
+func nameWords(name string) []string {
+	return strings.FieldsFunc(name, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
+	})
+}
+
+// renamedWord returns the rename of a word, and whether it has one. id is ID unless the options
+// rename it.
+func renamedWord(word string, options *Options) (string, bool) {
+	if rename := options.Rename[word]; rename != "" {
+		return rename, true
+	}
+	if word == "id" {
+		return "ID", true
+	}
+	return "", false
+}
+
+// identifierWord returns a word of a database name as it appears in an identifier. A word with a
+// rename takes it. A plural of such a word takes the rename and an s, so ids becomes IDs. Any other
+// word starts with a capital.
+func identifierWord(word string, options *Options) string {
+	if rename, found := renamedWord(word, options); found {
+		return rename
+	}
+	if singular, found := strings.CutSuffix(word, "s"); found {
+		if rename, found := renamedWord(singular, options); found {
+			return rename + "s"
+		}
+	}
+	return cases.Title(language.English).String(word)
+}
+
+// leadingDigit puts an underscore before an identifier that starts with a digit.
+func leadingDigit(s string) string {
+	if r, _ := utf8.DecodeRuneInString(s); unicode.IsDigit(r) {
+		return "_" + s
+	}
+	return s
+}
+
+// getIdentifierName returns the exported identifier of a database name. A rename of the whole name
+// comes first, and otherwise each word gets its own rename.
 func getIdentifierName(name string, options *Options) string {
 	if rename := options.Rename[name]; rename != "" {
 		return rename
 	}
-	out := ""
-	name = strings.Map(func(r rune) rune {
-		if unicode.IsLetter(r) {
-			return r
-		}
-		if unicode.IsDigit(r) {
-			return r
-		}
-		return rune('_')
-	}, name)
+	var out strings.Builder
+	for _, word := range nameWords(name) {
+		out.WriteString(identifierWord(word, options))
+	}
+	return leadingDigit(out.String())
+}
 
-	for p := range strings.SplitSeq(name, "_") {
-		if p == "id" {
-			out += "ID" //nolint:modernize // not a meaningful performance increase
+// getVariableName returns the variable name of a database name. The first word is in lower case,
+// and the other words are as in getIdentifierName, so ip_address becomes ipAddress. A name of one
+// word is that word in lower case, whatever its rename.
+func getVariableName(name string, options *Options) string {
+	words := nameWords(name)
+	if rename := options.Rename[name]; rename != "" && len(words) > 1 {
+		return lowerFirstWord(rename)
+	}
+	var out strings.Builder
+	for i, word := range words {
+		if i == 0 {
+			out.WriteString(strings.ToLower(word))
 		} else {
-			out += cases.Title(language.English).String(p)
+			out.WriteString(identifierWord(word, options))
 		}
 	}
-
-	r, _ := utf8.DecodeRuneInString(out)
-	if unicode.IsDigit(r) {
-		return "_" + out
-	} else {
-		return out
-	}
+	return leadingDigit(out.String())
 }
 
 func oneline(s string) string {

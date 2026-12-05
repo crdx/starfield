@@ -2,6 +2,9 @@
 
 ## [Next]
 
+- Apply renames and pluralisation to each word of a compound identifier
+- Fix variable names that start with an initialism
+
 ## [1.14.0] — 2026-10-21
 
 - Add `DSN.InterpolateParams`, enabled by default for MySQL

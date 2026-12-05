@@ -180,11 +180,14 @@ func columnsToStruct(options *Options, name string, columns []Column, useID bool
 		// An embedded table becomes one field named after its model, as sqlc-gen-go names it. The
 		// model's name is already an identifier, and reading it as a column name would lower-case
 		// every word after the first (CheckHost would become Checkhost).
-		var fieldName string
+		var fieldName, variableName string
 		if column.embed != nil {
 			fieldName = column.embed.Name
+			variableName = lowerFirstWord(fieldName)
 		} else {
-			fieldName = getIdentifierName(getColumnName(column.Column, i), options)
+			columnName := getColumnName(column.Column, i)
+			fieldName = getIdentifierName(columnName, options)
+			variableName = getVariableName(columnName, options)
 		}
 		baseFieldName := fieldName
 		suffix := 0
@@ -198,12 +201,14 @@ func columnsToStruct(options *Options, name string, columns []Column, useID bool
 		suffixes[column.id] = suffix
 		if suffix > 0 {
 			fieldName = fmt.Sprintf("%s_%d", fieldName, suffix)
+			variableName = fmt.Sprintf("%s_%d", variableName, suffix)
 		}
 
 		f := Field{
-			Name:     fieldName,
-			Column:   column.Column,
-			Nullable: !column.NotNull,
+			Name:         fieldName,
+			VariableName: variableName,
+			Column:       column.Column,
+			Nullable:     !column.NotNull,
 		}
 		if column.embed != nil {
 			f.Type = column.embed.Name

@@ -8,7 +8,11 @@ import (
 )
 
 type Field struct {
-	Name     string
+	Name string
+
+	// VariableName names the field where it is a variable, such as a function's parameter.
+	VariableName string
+
 	Type     string
 	Nullable bool
 	Tags     map[string]string

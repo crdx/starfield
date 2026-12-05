@@ -14,19 +14,20 @@ func TestUtilityFormatting(t *testing.T) {
 	if got := formatTags(map[string]string{"json": "name", "column": "full_name"}); got != `column:"full_name" json:"name"` {
 		t.Errorf("formatTags() = %q", got)
 	}
-	if got := toCamelCase("foo_id_name"); got != "fooIDName" {
-		t.Errorf("toCamelCase() = %q, want fooIDName", got)
-	}
-
 	lowercaseTests := map[string]string{
-		"":     "",
-		"ID":   "id",
-		"UUID": "uuid",
-		"Name": "name",
+		"":           "",
+		"ID":         "id",
+		"UUID":       "uuid",
+		"Name":       "name",
+		"IPAddress":  "ipAddress",
+		"URL":        "url",
+		"ID2":        "id2",
+		"CheckHost":  "checkHost",
+		"APIKeyHash": "apiKeyHash",
 	}
 	for input, want := range lowercaseTests {
-		if got := toLowerCase(input); got != want {
-			t.Errorf("toLowerCase(%q) = %q, want %q", input, got, want)
+		if got := lowerFirstWord(input); got != want {
+			t.Errorf("lowerFirstWord(%q) = %q, want %q", input, got, want)
 		}
 	}
 
@@ -39,15 +40,50 @@ func TestUtilityFormatting(t *testing.T) {
 }
 
 func TestIdentifierUtilities(t *testing.T) {
-	options := &Options{Rename: map[string]string{"api_url": "APIURL"}}
-	tests := map[string]string{
-		"api_url":  "APIURL",
-		"thing_id": "ThingID",
-		"9-lives":  "_9Lives",
+	options := &Options{Rename: map[string]string{
+		"api_url": "APIURL",
+		"ip":      "IP",
+		"bbc":     "BBC",
+	}}
+	identifierTests := map[string]string{
+		"api_url":               "APIURL",
+		"thing_id":              "ThingID",
+		"9-lives":               "_9Lives",
+		"ip_address":            "IPAddress",
+		"device_ip_address_log": "DeviceIPAddressLog",
+		"notify_person_ids":     "NotifyPersonIDs",
+		"bbc_search":            "BBCSearch",
+		"api_key":               "ApiKey",
+		"user_ids":              "UserIDs",
+		"ips":                   "IPs",
+		"bbcs_seen":             "BBCsSeen",
+		"bus_stop":              "BusStop",
+		"s":                     "S",
+		"__thing__name":         "ThingName",
 	}
-	for input, want := range tests {
+	for input, want := range identifierTests {
 		if got := getIdentifierName(input, options); got != want {
 			t.Errorf("getIdentifierName(%q) = %q, want %q", input, got, want)
+		}
+	}
+
+	variableTests := map[string]string{
+		"api_url":           "apiurl",
+		"thing_id":          "thingID",
+		"9-lives":           "_9Lives",
+		"ip_address":        "ipAddress",
+		"ids":               "ids",
+		"id":                "id",
+		"uuid":              "uuid",
+		"notify_person_ids": "notifyPersonIDs",
+		"bbc_search_id":     "bbcSearchID",
+		"user_ids":          "userIDs",
+		"ips_seen":          "ipsSeen",
+		"__thing__name":     "thingName",
+	}
+	for input, want := range variableTests {
+		if got := getVariableName(input, options); got != want {
+			t.Errorf("getVariableName(%q) = %q, want %q", input, got, want)
 		}
 	}
 

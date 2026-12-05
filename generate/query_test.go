@@ -1,6 +1,7 @@
 package generate
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -113,6 +114,38 @@ func TestMakeQueriesRejectsIncompatibleResultColumns(t *testing.T) {
 	options := &Options{MaxParams: mo.Some(3)}
 	if _, err := makeQueries(request, options, nil); err == nil {
 		t.Fatal("makeQueries() accepted incompatible result columns")
+	}
+}
+
+func TestMakeQueriesNamesParametersByWord(t *testing.T) {
+	request := &plugin.GenerateRequest{
+		Queries: []*plugin.Query{{
+			Name: "FindByAddress",
+			Cmd:  ":exec",
+			Params: []*plugin.Parameter{
+				{Number: 1, Column: testPluginColumn("ip_address", "text", true, true)},
+				{Number: 2, Column: testPluginColumn("bbc_search_ids", "int", true, true)},
+			},
+		}},
+	}
+	options := &Options{
+		MaxParams: mo.Some(3),
+		Rename:    map[string]string{"ip": "IP", "bbc": "BBC"},
+	}
+	queries, err := makeQueries(request, options, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	pairs := queries[0].Argument.Pairs()
+	names := []string{pairs[0].Name, pairs[1].Name}
+	if want := []string{"ipAddress", "bbcSearchIDs"}; !slices.Equal(names, want) {
+		t.Errorf("parameter names = %q, want %q", names, want)
+	}
+
+	fields := queries[0].Argument.Struct.Fields
+	if got := fields[0].Name + " " + fields[1].Name; got != "IPAddress BBCSearchIDs" {
+		t.Errorf("field names = %q, want IPAddress BBCSearchIDs", got)
 	}
 }
 

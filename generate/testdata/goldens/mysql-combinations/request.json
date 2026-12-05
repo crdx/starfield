@@ -11,7 +11,7 @@
     "codegen": {
       "out": "db",
       "plugin": "starfield-capture",
-      "options": "eyJtYXhfcGFyYW1zIjoyLCJwYWNrYWdlIjoiZGIiLCJwcmVzZXJ2ZSI6WyJtZXRhZGF0YSJdLCJyZW5hbWUiOnsiYXBpX3VybCI6IkFQSVVSTCJ9fQ==",
+      "options": "eyJtYXhfcGFyYW1zIjoyLCJwYWNrYWdlIjoiZGIiLCJwcmVzZXJ2ZSI6WyJtZXRhZGF0YSJdLCJyZW5hbWUiOnsiYXBpIjoiQVBJIiwidXJsIjoiVVJMIn19",
       "process": {
         "cmd": "/tmp/starfield-capture"
       }
@@ -993,5 +993,5 @@
     }
   ],
   "sqlc_version": "v1.31.1",
-  "plugin_options": "eyJtYXhfcGFyYW1zIjoyLCJwYWNrYWdlIjoiZGIiLCJwcmVzZXJ2ZSI6WyJtZXRhZGF0YSJdLCJyZW5hbWUiOnsiYXBpX3VybCI6IkFQSVVSTCJ9fQ=="
+  "plugin_options": "eyJtYXhfcGFyYW1zIjoyLCJwYWNrYWdlIjoiZGIiLCJwcmVzZXJ2ZSI6WyJtZXRhZGF0YSJdLCJyZW5hbWUiOnsiYXBpIjoiQVBJIiwidXJsIjoiVVJMIn19"
 }

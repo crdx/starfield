@@ -13,8 +13,9 @@ sql:
           # preserve:
           #   - foo_data # not "datum"
           # rename:
-          #   url: URL
-          #   ip_address: IPAddress
+          #   url: URL # a word, so api_url becomes ApiURL
+          #   ip: IP
+          #   api_url: APIURL # a whole name
 plugins:
   - name: starfield
     process:

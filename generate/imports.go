@@ -1,7 +1,6 @@
 package generate
 
 import (
-	"fmt"
 	"sort"
 	"strings"
 
@@ -183,7 +182,7 @@ func fixNamingConflicts(imports []string, queries []Query) []Query {
 	replacedQueries := make([]Query, 0, len(queries))
 	for _, query := range queries {
 		if _, exist := m[query.Argument.Name]; exist {
-			query.Argument.Name = toCamelCase(fmt.Sprintf("arg_%s", query.Argument.Name))
+			query.Argument.Name = "arg" + strings.ToUpper(query.Argument.Name[:1]) + query.Argument.Name[1:]
 		}
 		replacedQueries = append(replacedQueries, query)
 	}

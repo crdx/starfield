@@ -13,7 +13,8 @@ sql:
           preserve:
             - metadata
           rename:
-            api_url: APIURL
+            api: API
+            url: URL
 plugins:
   - name: starfield-capture
     process:
