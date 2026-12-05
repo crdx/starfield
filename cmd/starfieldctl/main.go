@@ -16,7 +16,7 @@ import (
 	"github.com/samber/lo"
 )
 
-const Version = "v1.14.0"
+const Version = "v1.15.0"
 
 func getUsage() string {
 	return `

@@ -2,6 +2,8 @@
 
 ## [Next]
 
+## [1.15.0] — 2026-12-05
+
 - Apply renames and pluralisation to each word of a compound identifier
 - Fix variable names that start with an initialism
 

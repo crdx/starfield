@@ -1,7 +1,7 @@
 // Code generated with:
 //
 //	sqlc     	v1.31.1
-//	starfield	v1.14.0
+//	starfield	v1.15.0
 //
 //nolint:all
 package db
